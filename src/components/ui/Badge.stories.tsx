@@ -80,3 +80,18 @@ export const PaymentMethods: Story = {
     </div>
   ),
 };
+
+export const MethodCash: Story = {
+  args: { tone: 'neutral', children: 'Badge' },
+  render: () => <MethodBadge method="cash" />,
+};
+
+export const MethodCard: Story = {
+  args: { tone: 'neutral', children: 'Badge' },
+  render: () => <MethodBadge method="card" />,
+};
+
+export const MethodStellar: Story = {
+  args: { tone: 'neutral', children: 'Badge' },
+  render: () => <MethodBadge method="stellar" />,
+};
