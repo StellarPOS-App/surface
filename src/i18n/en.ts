@@ -4,6 +4,7 @@
  * values; plural forms are objects keyed by Intl.PluralRules categories.
  */
 export const en = {
+  common: { loading: 'Loading' },
   nav: {
     register: 'Register',
     orders: 'Orders',
