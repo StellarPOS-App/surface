@@ -53,7 +53,7 @@ export default function OperationReview({
       <label className="flex items-start gap-2 text-sm text-ink-2">
         <input
           type="checkbox"
-          className="mt-0.5"
+          className="mt-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lumen"
           checked={acknowledged}
           onChange={(e) => setAcknowledged(e.target.checked)}
         />
