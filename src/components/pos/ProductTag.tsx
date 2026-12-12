@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { categoryColor } from '@/lib/pos';
 import { useT } from '@/i18n';
 import { highlight } from '@/lib/search';
@@ -18,6 +19,7 @@ export default function ProductTag({
   /** Search text to highlight in the name. */
   query?: string;
 }) {
+  const [settledImage, setSettledImage] = useState<string | undefined>();
   const t = useT();
   const soldOut = product.stock - inCart <= 0;
   return (
@@ -38,13 +40,23 @@ export default function ProductTag({
         aria-hidden
       />
       {product.imageUrl && (
-        <img
-          src={product.imageUrl}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="mb-2 h-16 w-full rounded-sm object-cover"
-        />
+        <span className="relative mb-2 block h-16 w-full overflow-hidden rounded-sm bg-paper-2">
+          {settledImage !== product.imageUrl && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 animate-pulse bg-paper-3 motion-reduce:animate-none"
+            />
+          )}
+          <img
+            src={product.imageUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setSettledImage(product.imageUrl)}
+            onError={() => setSettledImage(product.imageUrl)}
+            className="h-full w-full object-cover"
+          />
+        </span>
       )}
       <span className="line-clamp-2 font-medium leading-snug">
         {highlight(product.name, query).map((part, i) =>
