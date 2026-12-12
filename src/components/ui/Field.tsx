@@ -34,7 +34,9 @@ function FieldShell({ label, hint, error, id, children, className }: FieldShellP
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-ink-3">{hint}</p>
+        <p id={`${id}-hint`} className="text-xs text-ink-3">
+          {hint}
+        </p>
       ) : null}
     </div>
   );
@@ -45,68 +47,132 @@ type Common = { label?: string; hint?: ReactNode; error?: string; wrapperClassNa
 export const Input = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement> & Common & { leading?: ReactNode }
->(({ label, hint, error, wrapperClassName, className, id, leading, ...props }, ref) => {
-  const auto = useId();
-  const fieldId = id ?? auto;
-  return (
-    <FieldShell label={label} hint={hint} error={error} id={fieldId} className={wrapperClassName}>
-      <div className="relative">
-        {leading && (
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-3">
-            {leading}
-          </span>
-        )}
-        <input
-          ref={ref}
-          id={fieldId}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${fieldId}-error` : undefined}
-          className={cn(
-            control,
-            leading && 'pl-9',
-            error && 'border-signal focus:border-signal focus:ring-signal',
-            className,
+>(
+  (
+    {
+      label,
+      hint,
+      error,
+      wrapperClassName,
+      className,
+      id,
+      leading,
+      'aria-describedby': describedBy,
+      ...props
+    },
+    ref,
+  ) => {
+    const auto = useId();
+    const fieldId = id ?? auto;
+    const description =
+      [describedBy, error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined]
+        .filter(Boolean)
+        .join(' ') || undefined;
+    return (
+      <FieldShell label={label} hint={hint} error={error} id={fieldId} className={wrapperClassName}>
+        <div className="relative">
+          {leading && (
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-3">
+              {leading}
+            </span>
           )}
-          {...props}
-        />
-      </div>
-    </FieldShell>
-  );
-});
+          <input
+            ref={ref}
+            id={fieldId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={description}
+            className={cn(
+              control,
+              leading && 'pl-9',
+              error && 'border-signal focus:border-signal focus:ring-signal',
+              className,
+            )}
+            {...props}
+          />
+        </div>
+      </FieldShell>
+    );
+  },
+);
 Input.displayName = 'Input';
 
 export const Textarea = forwardRef<
   HTMLTextAreaElement,
   TextareaHTMLAttributes<HTMLTextAreaElement> & Common
->(({ label, hint, error, wrapperClassName, className, id, ...props }, ref) => {
-  const auto = useId();
-  const fieldId = id ?? auto;
-  return (
-    <FieldShell label={label} hint={hint} error={error} id={fieldId} className={wrapperClassName}>
-      <textarea
-        ref={ref}
-        id={fieldId}
-        aria-invalid={error ? true : undefined}
-        className={cn(control, className)}
-        {...props}
-      />
-    </FieldShell>
-  );
-});
+>(
+  (
+    {
+      label,
+      hint,
+      error,
+      wrapperClassName,
+      className,
+      id,
+      'aria-describedby': describedBy,
+      ...props
+    },
+    ref,
+  ) => {
+    const auto = useId();
+    const fieldId = id ?? auto;
+    const description =
+      [describedBy, error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined]
+        .filter(Boolean)
+        .join(' ') || undefined;
+    return (
+      <FieldShell label={label} hint={hint} error={error} id={fieldId} className={wrapperClassName}>
+        <textarea
+          ref={ref}
+          id={fieldId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={description}
+          className={cn(control, className)}
+          {...props}
+        />
+      </FieldShell>
+    );
+  },
+);
 Textarea.displayName = 'Textarea';
 
 export const Select = forwardRef<
   HTMLSelectElement,
   SelectHTMLAttributes<HTMLSelectElement> & Common
->(({ label, hint, error, wrapperClassName, className, id, children, ...props }, ref) => {
-  const auto = useId();
-  const fieldId = id ?? auto;
-  return (
-    <FieldShell label={label} hint={hint} error={error} id={fieldId} className={wrapperClassName}>
-      <select ref={ref} id={fieldId} className={cn(control, 'pr-8', className)} {...props}>
-        {children}
-      </select>
-    </FieldShell>
-  );
-});
+>(
+  (
+    {
+      label,
+      hint,
+      error,
+      wrapperClassName,
+      className,
+      id,
+      children,
+      'aria-describedby': describedBy,
+      ...props
+    },
+    ref,
+  ) => {
+    const auto = useId();
+    const fieldId = id ?? auto;
+    const description =
+      [describedBy, error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined]
+        .filter(Boolean)
+        .join(' ') || undefined;
+    return (
+      <FieldShell label={label} hint={hint} error={error} id={fieldId} className={wrapperClassName}>
+        <select
+          ref={ref}
+          id={fieldId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={description}
+          className={cn(control, 'pr-8', className)}
+          {...props}
+        >
+          {children}
+        </select>
+      </FieldShell>
+    );
+  },
+);
 Select.displayName = 'Select';
