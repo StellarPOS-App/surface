@@ -7,7 +7,9 @@ const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 function safeDetails(raw: unknown): { field: string; message: string }[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   return raw
-    .filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
+    .filter(
+      (entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null,
+    )
     .map((entry) => ({
       field:
         typeof entry.field === 'string' && /^[a-zA-Z0-9_.-]{1,64}$/.test(entry.field)
@@ -85,5 +87,5 @@ export const api = {
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, { body: body ?? {} }),
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, { body }),
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, { body }),
-  delete: <T>(path: string) => request<T>('DELETE', path),
+  delete: <T>(path: string, body?: unknown) => request<T>('DELETE', path, { body }),
 };
