@@ -71,7 +71,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if ((e.target as HTMLElement).closest('input, textarea, select, [role="dialog"]')) return;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      if (
+        target?.isContentEditable ||
+        target?.closest(
+          'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"], [role="combobox"], [role="searchbox"], [role="listbox"]',
+        )
+      )
+        return;
       const mode = modes.find((m) => m.key === e.key);
       if (mode) navigate(mode.to);
     };
