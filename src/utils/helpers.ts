@@ -36,6 +36,8 @@ export function formatAssetAmount(amount: string): string {
   return `${Number(whole).toLocaleString()}.${trimmed.padEnd(2, '0')}`;
 }
 
+const relativeTimeFormatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+
 /** SQLite timestamps are UTC without a zone ("2026-01-02 10:00:00"). */
 export function parseTimestamp(value: string): Date {
   return new Date(value.includes('T') ? value : `${value.replace(' ', 'T')}Z`);
@@ -58,7 +60,7 @@ export function formatTime(value: string): string {
 
 export function relativeTime(value: string, now = Date.now()): string {
   const seconds = Math.round((parseTimestamp(value).getTime() - now) / 1000);
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const rtf = relativeTimeFormatter;
   const abs = Math.abs(seconds);
   if (abs < 60) return rtf.format(seconds, 'second');
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), 'minute');
