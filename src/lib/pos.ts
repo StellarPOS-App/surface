@@ -40,7 +40,7 @@ export function categoryColor(category: string): string {
 
 /** Quick-tender amounts: exact, then the next round notes above the balance. */
 export function quickTenders(balanceCents: number): number[] {
-  const steps = [100, 500, 1000, 2000, 5000, 10000];
+  const steps = balanceCents < 100 ? [50, 100, 200, 500] : [100, 500, 1000, 2000, 5000, 10000];
   const out = new Set<number>([balanceCents]);
   for (const step of steps) {
     const rounded = Math.ceil(balanceCents / step) * step;
