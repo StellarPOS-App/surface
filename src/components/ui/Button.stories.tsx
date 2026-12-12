@@ -62,6 +62,10 @@ export const Loading: Story = {
   args: { variant: 'primary', loading: true, children: 'Processing…' },
 };
 
+export const LoadingDisabled: Story = {
+  args: { variant: 'primary', loading: true, disabled: true, children: 'Processing…' },
+};
+
 export const Disabled: Story = {
   args: { variant: 'primary', disabled: true, children: 'Charge £12.50' },
 };
