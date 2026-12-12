@@ -49,6 +49,39 @@ export default function Modal({
     (focusable ?? panel.current)?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !locked) onCloseRef.current();
+      if (e.key !== 'Tab' || !panel.current) return;
+      const elements = Array.from(
+        panel.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]',
+        ),
+      ).filter((element) => {
+        if (element.tabIndex < 0 || element.closest('[hidden], [inert]')) return false;
+        for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+          const style = window.getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden') return false;
+          if (node === panel.current) break;
+        }
+        return true;
+      });
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      const active = document.activeElement;
+      if (!first) {
+        e.preventDefault();
+        panel.current.focus();
+      } else if (
+        e.shiftKey &&
+        (active === first || active === panel.current || !panel.current.contains(active))
+      ) {
+        e.preventDefault();
+        last.focus();
+      } else if (
+        !e.shiftKey &&
+        (active === last || active === panel.current || !panel.current.contains(active))
+      ) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
