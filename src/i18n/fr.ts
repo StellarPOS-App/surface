@@ -1,6 +1,7 @@
 import type { Messages } from './en';
 
 export const fr: Messages = {
+  common: { loading: 'Chargement' },
   nav: {
     register: 'Caisse',
     orders: 'Commandes',
