@@ -135,7 +135,10 @@ export default function StellarCheckout({
 
   // Everything the customer's wallet is about to sign, in one reviewable list.
   const operationRows: OperationDetailRow[] = [
-    { label: 'Operation', value: selectedQuote ? 'Path payment (strict receive)' : 'Payment (SEP-7)' },
+    {
+      label: 'Operation',
+      value: selectedQuote ? 'Path payment (strict receive)' : 'Payment (SEP-7)',
+    },
     { label: 'Network', value: store.stellar.network },
     { label: 'Destination', value: request.destination },
     {
@@ -184,11 +187,17 @@ export default function StellarCheckout({
     <div className="grid gap-6 sm:grid-cols-[auto_1fr]">
       <div
         className={cn(
-          'mx-auto rounded-xl bg-white p-4 shadow-slip',
+          'mx-auto w-full max-w-[240px] rounded-xl bg-white p-4 shadow-slip',
           request.status === 'pending' && 'animate-pulse-ring',
         )}
       >
-        <QRCode value={activeUri} size={208} level="M" aria-label="Stellar payment QR code" />
+        <QRCode
+          value={activeUri}
+          size={208}
+          className="h-auto max-w-full"
+          level="M"
+          aria-label="Stellar payment QR code"
+        />
       </div>
 
       <div className="flex flex-col gap-4">
