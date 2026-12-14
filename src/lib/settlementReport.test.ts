@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildReport, toLocalDate } from './settlementReport';
+import { buildReport, nextDate, settlementWindow, toLocalDate } from './settlementReport';
 import type { Transaction } from '@/types';
 
 function makeTx(overrides: Partial<Transaction> = {}): Transaction {
@@ -32,6 +32,34 @@ describe('toLocalDate', () => {
   it('converts a UTC ISO string to a local date one day ahead for UTC+1', () => {
     // 2024-01-15T23:30:00Z is 2024-01-16T00:30:00 in Africa/Lagos (UTC+1)
     expect(toLocalDate('2024-01-15T23:30:00Z', 'Africa/Lagos')).toBe('2024-01-16');
+  });
+});
+
+describe('settlementWindow', () => {
+  it('covers the whole day for a zone east of UTC', () => {
+    expect(settlementWindow('2024-01-15', 'Africa/Lagos')).toEqual({
+      from: '2024-01-14T23:00:00.000Z',
+      to: '2024-01-15T23:00:00.000Z',
+    });
+  });
+
+  it('covers the whole day for a zone west of UTC', () => {
+    expect(settlementWindow('2024-01-15', 'America/Los_Angeles')).toEqual({
+      from: '2024-01-15T08:00:00.000Z',
+      to: '2024-01-16T08:00:00.000Z',
+    });
+  });
+
+  it('keeps a full day across the spring daylight saving change', () => {
+    const window = settlementWindow('2024-03-10', 'America/Los_Angeles');
+    expect(new Date(window.to).getTime() - new Date(window.from).getTime()).toBe(23 * 60 * 60 * 1000);
+  });
+});
+
+describe('nextDate', () => {
+  it('rolls over a month and a year', () => {
+    expect(nextDate('2024-01-31')).toBe('2024-02-01');
+    expect(nextDate('2024-12-31')).toBe('2025-01-01');
   });
 });
 
