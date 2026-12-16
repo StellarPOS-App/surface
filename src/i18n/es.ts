@@ -1,6 +1,7 @@
 import type { Messages } from './en';
 
 export const es: Messages = {
+  common: { loading: 'Cargando' },
   nav: {
     register: 'Caja',
     orders: 'Pedidos',
