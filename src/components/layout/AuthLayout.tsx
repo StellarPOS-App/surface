@@ -11,6 +11,9 @@ function SampleReceipt() {
   ];
   return (
     <div className="receipt-edge mx-auto w-full max-w-[300px] rotate-[-2deg] bg-paper-card px-6 pb-8 pt-6 font-mono text-[12px] text-ink shadow-slip">
+      <p className="mb-2 text-center text-[10px] uppercase tracking-wide text-ink-3">
+        Sample receipt · illustrative USD prices
+      </p>
       <p className="text-center font-display text-base font-bold">KOFI'S COFFEE</p>
       <p className="text-center text-ink-3">S-000124 / 08:42</p>
       <div className="rule-dashed my-3" />
