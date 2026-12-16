@@ -33,6 +33,7 @@ export const useCartStore = create<CartState>()(
 
       /** Adds to the cart. Returns false when that would exceed available stock. */
       add: (product, quantity = 1) => {
+        if (!Number.isFinite(product.stock) || product.stock <= 0) return false;
         const existing = get().lines.find((l) => l.product.id === product.id);
         const next = (existing?.quantity ?? 0) + quantity;
         if (next > product.stock) return false;
