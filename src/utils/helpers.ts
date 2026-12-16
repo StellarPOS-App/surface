@@ -17,6 +17,13 @@ export function formatCurrency(cents: number, currency = 'USD', locale?: string)
       currencyDisplay: 'narrowSymbol',
     });
     currencyFormatters.set(key, fmt);
+    if (currencyFormatters.size > 20) {
+      const oldest = currencyFormatters.keys().next().value;
+      if (oldest !== undefined) currencyFormatters.delete(oldest);
+    }
+  } else {
+    currencyFormatters.delete(key);
+    currencyFormatters.set(key, fmt);
   }
   return fmt.format(cents / 100);
 }
