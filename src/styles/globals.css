@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@media (hover: none) and (pointer: coarse) {
+  .kbd-hide-on-touch {
+    display: none;
+  }
+}
+
 /* Ensure fallback text renders immediately while Google Fonts load (#198).
    These @font-face rules shadow the Google Fonts stylesheet entries so the
    font-display value is guaranteed regardless of how the CDN responds. */
