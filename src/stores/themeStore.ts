@@ -48,10 +48,13 @@ export const useThemeStore = create<ThemeState>()(
 );
 
 // Track OS changes (e.g. automatic dark mode at sunset) until the user chooses.
+// apply() is called after setState so it always reads the committed theme value,
+// avoiding the race where a Zustand subscriber could overwrite the meta tag with
+// a stale value if apply() ran before the state settled (#368).
 darkQuery()?.addEventListener?.('change', () => {
   const { followSystem } = useThemeStore.getState();
   if (!followSystem) return;
   const theme = systemTheme();
-  apply(theme);
   useThemeStore.setState({ theme });
+  apply(theme);
 });
