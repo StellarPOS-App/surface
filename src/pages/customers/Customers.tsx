@@ -127,7 +127,7 @@ function CustomerDetail({
   onDeleted: () => void;
 }) {
   const { data: c, isLoading } = useCustomer(id);
-  const { data: orders } = useTransactions({ customerId: id });
+  const { data: orders, isLoading: ordersLoading } = useTransactions({ customerId: id });
   const del = useDeleteCustomer();
   if (isLoading || !c)
     return (
@@ -180,7 +180,14 @@ function CustomerDetail({
       )}
       <div className="p-5">
         <p className="eyebrow mb-3">Recent orders</p>
-        {orders?.data.length === 0 && <p className="text-sm text-ink-3">No orders yet.</p>}
+        {ordersLoading && (
+          <div className="grid place-items-center py-6">
+            <LoadingSpinner />
+          </div>
+        )}
+        {!ordersLoading && orders?.data.length === 0 && (
+          <p className="text-sm text-ink-3">No orders yet.</p>
+        )}
         <ul className="divide-y divide-ink-line">
           {orders?.data.slice(0, 8).map((t) => (
             <li key={t.id} className="flex items-center justify-between gap-3 py-2 text-sm">
