@@ -134,7 +134,11 @@ export default function POSTerminal() {
               )}
             >
               {c && (
-                <span className="h-2 w-2 rounded-full" style={{ background: categoryColor(c) }} />
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full"
+                  style={{ background: categoryColor(c) }}
+                />
               )}
               {c ?? t('pos.everything')}
             </button>
