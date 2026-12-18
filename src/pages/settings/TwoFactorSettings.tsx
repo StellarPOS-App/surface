@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
+import Modal from '@/components/ui/Modal';
 import { api } from '@/lib/api';
 import { copyText } from '@/lib/clipboard';
 import { downloadFile } from '@/lib/csv';
@@ -26,6 +27,7 @@ export default function TwoFactorSettings() {
   });
   const [setup, setSetup] = useState<{ secret: string; otpauthUrl: string } | null>(null);
   const [codes, setCodes] = useState<string[] | null>(null);
+  const [savedConfirmed, setSavedConfirmed] = useState(false);
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
 
@@ -35,6 +37,11 @@ export default function TwoFactorSettings() {
     if (user) useAuthStore.getState().setUser({ ...user, twoFactorEnabled: enabled });
     setCode('');
     setPassword('');
+  };
+
+  const dismissCodes = () => {
+    setCodes(null);
+    setSavedConfirmed(false);
   };
 
   const start = useMutation({
@@ -63,14 +70,26 @@ export default function TwoFactorSettings() {
 
   if (!status) return null;
 
-  if (codes) {
-    return (
-      <div className="max-w-xl space-y-4">
-        <p className="font-medium">
-          Save these recovery codes now. Each works once if you lose your phone.
+  const recoveryCodesModal = (
+    <Modal
+      open={codes !== null}
+      onClose={() => {}}
+      locked
+      title="Save your recovery codes"
+      size="sm"
+      footer={
+        <Button disabled={!savedConfirmed} onClick={dismissCodes}>
+          I have saved my recovery codes
+        </Button>
+      }
+    >
+      <div className="space-y-4">
+        <p className="text-sm text-ink-2">
+          Each code works once if you lose access to your authenticator app. Store them somewhere
+          safe — you won't see them again.
         </p>
-        <ul className="grid grid-cols-2 gap-2 rounded-lg border border-ink-line bg-paper-card p-4 font-mono">
-          {codes.map((c) => (
+        <ul className="grid grid-cols-2 gap-2 rounded-lg border border-ink-line bg-paper-card p-4 font-mono text-sm">
+          {(codes ?? []).map((c) => (
             <li key={c}>{c}</li>
           ))}
         </ul>
@@ -79,26 +98,42 @@ export default function TwoFactorSettings() {
             variant="secondary"
             icon={<Download className="h-4 w-4" />}
             onClick={() =>
-              downloadFile('stellarpos-recovery-codes.txt', codes.join('\n') + '\n', 'text/plain')
+              downloadFile(
+                'stellarpos-recovery-codes.txt',
+                (codes ?? []).join('\n') + '\n',
+                'text/plain',
+              )
             }
           >
             Download
           </Button>
           <Button
             variant="secondary"
-            onClick={async () => (await copyText(codes.join('\n'))) && toast.success('Copied')}
+            onClick={async () =>
+              (await copyText((codes ?? []).join('\n'))) && toast.success('Copied')
+            }
           >
             Copy
           </Button>
-          <Button onClick={() => setCodes(null)}>I have saved them</Button>
         </div>
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-0.5 h-4 w-4 rounded border-ink-line accent-brand"
+            checked={savedConfirmed}
+            onChange={(e) => setSavedConfirmed(e.target.checked)}
+          />
+          <span className="text-sm">I have saved my recovery codes in a safe place.</span>
+        </label>
       </div>
-    );
-  }
+    </Modal>
+  );
 
   if (status.enabled) {
     return (
-      <form
+      <>
+        {recoveryCodesModal}
+        <form
         className="max-w-xl space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
@@ -133,13 +168,16 @@ export default function TwoFactorSettings() {
         >
           Turn off two-factor sign-in
         </Button>
-      </form>
+        </form>
+      </>
     );
   }
 
   if (setup) {
     return (
-      <div className="grid max-w-2xl gap-6 sm:grid-cols-[auto_1fr]">
+      <>
+        {recoveryCodesModal}
+        <div className="grid max-w-2xl gap-6 sm:grid-cols-[auto_1fr]">
         <div className="mx-auto rounded-xl bg-white p-3 shadow-slip">
           <QRCode value={setup.otpauthUrl} size={168} aria-label="Two-factor setup QR code" />
         </div>
@@ -178,22 +216,27 @@ export default function TwoFactorSettings() {
             </Button>
           </div>
         </form>
-      </div>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="max-w-xl space-y-3">
-      <p className="text-sm text-ink-2">
-        Ask for a code from your phone at sign-in, so a stolen password alone cannot open this till.
-      </p>
-      <Button
-        icon={<ShieldCheck className="h-4 w-4" />}
-        loading={start.isPending}
-        onClick={() => start.mutate()}
-      >
-        Set up two-factor sign-in
-      </Button>
-    </div>
+    <>
+      {recoveryCodesModal}
+      <div className="max-w-xl space-y-3">
+        <p className="text-sm text-ink-2">
+          Ask for a code from your phone at sign-in, so a stolen password alone cannot open this
+          till.
+        </p>
+        <Button
+          icon={<ShieldCheck className="h-4 w-4" />}
+          loading={start.isPending}
+          onClick={() => start.mutate()}
+        >
+          Set up two-factor sign-in
+        </Button>
+      </div>
+    </>
   );
 }
