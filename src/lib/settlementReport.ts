@@ -33,31 +33,68 @@ export function toLocalDate(isoUtc: string, timezone: string): string {
   );
 }
 
-/** Returns midnight of `date` (YYYY-MM-DD) in `timezone` as a UTC ISO string. */
+/** Minutes the zone is offset from UTC at `instant`, positive east of it. */
+function zoneOffsetMinutes(instant: Date, timezone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(instant);
+  const valueOf = (type: string): number => {
+    const part = parts.find((entry) => entry.type === type);
+    return part === undefined ? 0 : Number(part.value);
+  };
+  const wallClock = Date.UTC(
+    valueOf('year'),
+    valueOf('month') - 1,
+    valueOf('day'),
+    valueOf('hour'),
+    valueOf('minute'),
+    valueOf('second'),
+  );
+  return (wallClock - instant.getTime()) / 60_000;
+}
+
+/**
+ * Returns midnight of `date` (YYYY-MM-DD) in `timezone` as a UTC ISO string.
+ * The zone offset is read at the guessed instant and applied again, so the
+ * result lands on the zone's wall-clock midnight instead of the machine's.
+ */
 export function localMidnightUtc(date: string, timezone: string): string {
   const [year, month, day] = date.split('-').map(Number);
-  // Intl doesn't expose inverse; use the fact that Date.UTC + offset gets midnight.
-  // We construct the wall-clock midnight in the target timezone by trial adjustment.
-  const approx = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
-  const localDateStr = new Intl.DateTimeFormat('en-CA', {
-    timeZone: timezone,
-    dateStyle: 'short',
-  }).format(approx);
-  // If local date matches, search backwards/forwards to find actual midnight offset.
-  let lo = -14 * 60,
-    hi = 14 * 60;
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    const candidate = new Date(Date.UTC(year, month - 1, day, 0, -mid, 0));
-    const local = new Intl.DateTimeFormat('en-CA', {
-      timeZone: timezone,
-      dateStyle: 'short',
-    }).format(candidate);
-    if (local <= localDateStr) hi = mid;
-    else lo = mid + 1;
+  const wallClock = Date.UTC(year, month - 1, day, 0, 0, 0);
+  let guess = wallClock;
+  for (let step = 0; step < 3; step += 1) {
+    guess = wallClock - zoneOffsetMinutes(new Date(guess), timezone) * 60_000;
   }
-  void localDateStr; // suppress unused
-  return new Date(Date.UTC(year, month - 1, day, 0, -lo, 0)).toISOString();
+  return new Date(guess).toISOString();
+}
+
+/** Returns the calendar date that follows `date` (YYYY-MM-DD). */
+export function nextDate(date: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+}
+
+/**
+ * Returns the UTC window that covers `date` in `timezone`: from midnight on
+ * that date to midnight on the next calendar date. Adding a day to the UTC
+ * timestamp instead would land back on the same date for any zone east of
+ * UTC and hand the report an empty window.
+ */
+export function settlementWindow(
+  date: string,
+  timezone: string,
+): { from: string; to: string } {
+  return {
+    from: localMidnightUtc(date, timezone),
+    to: localMidnightUtc(nextDate(date), timezone),
+  };
 }
 
 function txTipCents(tx: Transaction): number {
@@ -121,14 +158,10 @@ export async function generateAndSendSettlementReport(
   currency: string,
   signal?: AbortSignal,
 ): Promise<SettlementReport> {
-  const startUtc = localMidnightUtc(date, timezone);
-  const nextDate = new Date(new Date(startUtc).getTime() + 24 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10);
-  const endUtc = localMidnightUtc(nextDate, timezone);
+  const { from, to } = settlementWindow(date, timezone);
 
   const transactions = await fetchAllOrders(
-    { from: startUtc, to: endUtc, status: 'completed' },
+    { from, to, status: 'completed' },
     undefined,
     signal,
   );
