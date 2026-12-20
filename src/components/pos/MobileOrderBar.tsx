@@ -1,6 +1,7 @@
 import { ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import { useStoreSettings } from '@/hooks/queries';
+import { useFormatMoney } from '@/hooks/useFormatMoney';
 import { useT } from '@/i18n';
 import { computeTotals, useCartStore } from '@/stores/cartStore';
 import type { PaymentMethod } from '@/types';
@@ -20,6 +21,7 @@ export default function MobileOrderBar({
 }) {
   const [open, setOpen] = useState(false);
   const t = useT();
+  const money = useFormatMoney();
   const taxRateBps = useStoreSettings().data?.taxRateBps ?? 0;
   const { lines, discountCents } = useCartStore();
   const totals = computeTotals(lines, discountCents, taxRateBps);
@@ -44,6 +46,9 @@ export default function MobileOrderBar({
             <span className="text-sm text-paper/70">{t('cart.view')}</span>
           </span>
         </button>
+        <p role="status" aria-atomic="true" className="sr-only">
+          {t('cart.items', { count: totals.itemCount })} · {money(totals.totalCents)}
+        </p>
       </div>
 
       <Modal
